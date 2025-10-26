@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MindScope AI - Your Mental Health Assistant</title>
+
+  <!-- Font Awesome (icons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Project CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<body>
+  <div class="app-container">
+    <!-- Top Navigation -->
+    <nav class="top-nav">
+      <div class="nav-right">
+        <div class="account-dropdown">
+          <button 
+            class="nav-btn account-btn" 
+            aria-label="Account menu for {{ username }}"
+            aria-haspopup="true"
+            aria-expanded="false"
+            id="account-button">
+            <i class="fas fa-user" aria-hidden="true"></i>
+            <span>{{ username }}</span>
+            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+          </button>
+          <div class="dropdown-menu" id="account-dropdown-menu" role="menu" aria-labelledby="account-button">
+            <a href="{{ url_for('profile') }}" class="dropdown-item" role="menuitem">
+              <i class="fas fa-user-circle"></i>
+              <span>Profile</span>
+            </a>
+            <a href="#" class="dropdown-item" role="menuitem">
+              <i class="fas fa-cog"></i>
+              <span>Settings</span>
+            </a>
+            <div class="dropdown-divider"></div>
+            <a href="/logout" class="dropdown-item" role="menuitem">
+              <i class="fas fa-sign-out-alt"></i>
+              <span>Logout</span>
+            </a>
+          </div>
+        </div>
+        <a href="/logout" class="nav-btn logout-btn">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="app-header">
+        <div class="logo">
+          <div class="logo-icon"><i class="fas fa-brain"></i></div>
+          <div class="logo-text">MindScope</div>
+        </div>
+        <div class="app-subtitle">Your Mental Health Assistant</div>
+      </div>
+
+      <button class="new-chat-btn" id="new-chat-btn">
+        <i class="fas fa-plus"></i>
+        <span>Start New Session</span>
+      </button>
+
+      <div class="feature-badges">
+        <div class="feature-badge">
+          <i class="fas fa-lock"></i>
+          <span>Private & Secure</span>
+        </div>
+        <div class="feature-badge">
+          <i class="fas fa-brain"></i>
+          <span>AI Powered</span>
+        </div>
+        <div class="feature-badge">
+          <i class="fas fa-heart"></i>
+          <span>24/7 Support</span>
+        </div>
+      </div>
+
+      <div class="chat-history" id="chat-history">
+        <div class="history-title">RECENT CHATS</div>
+        <!-- history items (optional) -->
+      </div>
+
+      <div class="app-footer">
+        <p>Ollama AI Assistant v2.1</p>
+        <a href="{{ url_for('logout') }}" class="logout-btn">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Chat Area -->
+    <div class="chat-container">
+      <div class="chat-header">
+        <div class="chat-title">AI Assistant</div>
+        <div class="chat-actions">
+          <button class="action-btn" id="clear-history-btn" title="Clear local history"><i class="fas fa-trash"></i></button>
+          <button class="action-btn" id="settings-btn" title="Settings"><i class="fas fa-ellipsis-vertical"></i></button>
+        </div>
+      </div>
+
+      <div id="chat-box" class="chat-box">
+        <!-- messages will be appended here -->
+        <div id="typing-indicator" class="message bot-message" style="display:none;">
+          <div class="avatar bot-avatar" style="margin-right: -4px;">
+            <i class="fas fa-robot"></i>
+          </div>
+          <div class="typing-indicator">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-input-container">
+        <div class="input-wrapper">
+          <textarea id="user-input" class="chat-input" placeholder="Type your message..." rows="1"></textarea>
+          <button class="send-btn" id="send-btn" aria-label="Send">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+        <div class="input-actions">
+          <button class="input-action" title="Attach"><i class="fas fa-paperclip"></i></button>
+          <button class="input-action" title="Voice"><i class="fas fa-microphone"></i></button>
+          <button class="input-action" title="More"><i class="fas fa-ellipsis"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById('chat-box');
+    const userInput = document.getElementById('user-input');
+    const typingIndicator = document.getElementById('typing-indicator');
+    const sendBtn = document.getElementById('send-btn');
+    const newChatBtn = document.getElementById('new-chat-btn');
+    const clearHistoryBtn = document.getElementById('clear-history-btn');
+
+    // Auto-resize textarea
+    userInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = (this.scrollHeight) + 'px';
+    });
+
+    // Send message on Enter (Shift+Enter for newline)
+    userInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    sendBtn.addEventListener('click', sendMessage);
+    newChatBtn.addEventListener('click', () => {
+      // Start visually fresh chat; to start a truly new session on the server,
+      // clear cookie or implement server endpoint to create a new session.
+      chatBox.innerHTML = '';
+      addSystemMessage('New chat started. How can I help?');
+    });
+
+    clearHistoryBtn && clearHistoryBtn.addEventListener('click', async () => {
+      // best-effort: if your server has an endpoint to clear session, use it.
+      // Here we just clear the UI
+      if (confirm('Clear visible chat history? This does not delete server data.')) {
+        chatBox.innerHTML = '';
+        addSystemMessage('Cleared local view of chat history.');
+      }
+    });
+
+    // Load persisted history from server (expects GET /history)
+    async function loadHistory() {
+      try {
+        const resp = await fetch('/history', { cache: 'no-store' });
+        if (!resp.ok) throw new Error('No history or /history missing.');
+        const msgs = await resp.json();
+        chatBox.innerHTML = '';
+        msgs.forEach(m => addMessage(m.content, m.role));
+      } catch (err) {
+        // If server endpoint not available, leave chat empty
+        console.warn('loadHistory:', err);
+      } finally {
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+    }
+
+    async function sendMessage() {
+      const message = userInput.value.trim();
+      if (!message) return;
+
+      // Show user message immediately
+      addMessage(message, 'user');
+      userInput.value = '';
+      userInput.style.height = 'auto';
+
+      // Remove any existing typing indicator
+      if (typingIndicator.parentNode) {
+        typingIndicator.remove();
+      }
+
+      // Show typing indicator as a new message
+      chatBox.appendChild(typingIndicator);
+      typingIndicator.style.display = 'flex';
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      try {
+        const resp = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message })
+        });
+
+        const data = await resp.json();
+        // Remove typing indicator before adding response
+        typingIndicator.style.display = 'none';
+        if (typingIndicator.parentNode) {
+          typingIndicator.remove();
+        }
+
+        if (data && data.response) {
+          addMessage(data.response, 'bot');
+        } else {
+          addMessage('No response from server.', 'bot');
+        }
+      } catch (err) {
+        // Remove typing indicator before showing error
+        typingIndicator.style.display = 'none';
+        if (typingIndicator.parentNode) {
+          typingIndicator.remove();
+        }
+        addMessage('Error: Could not reach server.', 'bot');
+        console.error(err);
+      }
+    }
+
+    function addMessage(text, sender) {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${sender}-message`;
+      messageDiv.style.opacity = '0';
+      messageDiv.style.transform = 'translateY(20px)';
+      messageDiv.style.transition = 'all 0.3s ease-out';
+
+      const avatarDiv = document.createElement('div');
+      avatarDiv.className = `avatar ${sender}-avatar`;
+      avatarDiv.innerHTML = `<i class="fas fa-${sender === 'user' ? 'user' : 'robot'}"></i>`;
+
+      const contentDiv = document.createElement('div');
+
+      const messageContent = document.createElement('div');
+      messageContent.className = 'message-content';
+      messageContent.innerHTML = escapeHtml(text).replace(/\n/g, '<br>');
+
+      const messageTime = document.createElement('div');
+      messageTime.className = 'message-time';
+      messageTime.textContent = getCurrentTime();
+
+      contentDiv.appendChild(messageContent);
+      contentDiv.appendChild(messageTime);
+
+      messageDiv.appendChild(avatarDiv);
+      messageDiv.appendChild(contentDiv);
+
+      // Add the message to the chat box
+      chatBox.appendChild(messageDiv);
+      
+      // Force a reflow to enable the transition
+      messageDiv.offsetHeight;
+      
+      // Animate the message in
+      messageDiv.style.opacity = '1';
+      messageDiv.style.transform = 'translateY(0)';
+      
+      // Scroll to the bottom
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function addSystemMessage(text) {
+      const sys = document.createElement('div');
+      sys.className = 'message bot-message';
+      sys.innerHTML = `
+        <div class="avatar bot-avatar"><i class="fas fa-robot"></i></div>
+        <div>
+          <div class="message-content">${escapeHtml(text)}</div>
+          <div class="message-time">${getCurrentTime()}</div>
+        </div>
+      `;
+      chatBox.appendChild(sys);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function getCurrentTime() {
+      const now = new Date();
+      return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // basic HTML escape
+    function escapeHtml(unsafe) {
+      return unsafe
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    // load history on open
+    window.addEventListener('DOMContentLoaded', loadHistory);
+
+    // Add mouse move effect for messages
+    document.addEventListener('mousemove', (e) => {
+      const messages = document.querySelectorAll('.message');
+      messages.forEach(message => {
+        const rect = message.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / message.offsetWidth) * 100;
+        const y = ((e.clientY - rect.top) / message.offsetHeight) * 100;
+        message.style.setProperty('--mouse-x', `${x}%`);
+        message.style.setProperty('--mouse-y', `${y}%`);
+      });
+    });
+
+    // Add smooth scroll behavior for new messages
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+
+    // Observe new messages as they're added
+    const observeNewMessages = () => {
+      document.querySelectorAll('.message').forEach(message => {
+        observer.observe(message);
+      });
+    };
+
+    // Add ripple effect to send button
+    sendBtn.addEventListener('mousedown', function(e) {
+      const ripple = document.createElement('div');
+      ripple.classList.add('ripple');
+      this.appendChild(ripple);
+      const rect = this.getBoundingClientRect();
+      ripple.style.left = `${e.clientX - rect.left}px`;
+      ripple.style.top = `${e.clientY - rect.top}px`;
+      ripple.addEventListener('animationend', () => ripple.remove());
+    });
+
+    // Account Dropdown functionality
+    const accountButton = document.getElementById('account-button');
+    const dropdownMenu = document.getElementById('account-dropdown-menu');
+
+    // Toggle dropdown when clicking the button
+    accountButton.addEventListener('click', (e) => {
+      const isExpanded = accountButton.getAttribute('aria-expanded') === 'true';
+      accountButton.setAttribute('aria-expanded', !isExpanded);
+      dropdownMenu.setAttribute('aria-hidden', isExpanded);
+      e.stopPropagation();
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!accountButton.contains(e.target)) {
+        accountButton.setAttribute('aria-expanded', 'false');
+        dropdownMenu.setAttribute('aria-hidden', 'true');
+      }
+    });
+
+    // Keyboard navigation
+    accountButton.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        accountButton.click();
+      } else if (e.key === 'Escape') {
+        accountButton.setAttribute('aria-expanded', 'false');
+        dropdownMenu.setAttribute('aria-hidden', 'true');
+      }
+    });
+
+    // Focus trap within dropdown
+    dropdownMenu.addEventListener('keydown', (e) => {
+      const focusableElements = dropdownMenu.querySelectorAll('a[role="menuitem"]');
+      const firstItem = focusableElements[0];
+      const lastItem = focusableElements[focusableElements.length - 1];
+      
+      if (e.key === 'Escape') {
+        accountButton.setAttribute('aria-expanded', 'false');
+        dropdownMenu.setAttribute('aria-hidden', 'true');
+        accountButton.focus();
+      } else if (e.key === 'Tab') {
+        if (e.shiftKey && document.activeElement === firstItem) {
+          e.preventDefault();
+          lastItem.focus();
+        } else if (!e.shiftKey && document.activeElement === lastItem) {
+          e.preventDefault();
+          firstItem.focus();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

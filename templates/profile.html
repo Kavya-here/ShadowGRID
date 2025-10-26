@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - MindScope</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="profile-container">
+        <nav class="profile-nav">
+            <a href="{{ url_for('home') }}" class="back-button">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to Chat</span>
+            </a>
+            <h1>Profile Settings</h1>
+        </nav>
+
+        <form class="profile-form" method="POST" action="{{ url_for('profile') }}">
+            <div class="form-section">
+                <h2>Personal Information</h2>
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+                    <input type="text" id="full_name" name="full_name" value="{{ current_user.full_name or '' }}">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" name="age" min="13" max="120" value="{{ current_user.age or '' }}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender" name="gender">
+                            <option value="">Select Gender</option>
+                            <option value="male" {% if current_user.gender == 'male' %}selected{% endif %}>Male</option>
+                            <option value="female" {% if current_user.gender == 'female' %}selected{% endif %}>Female</option>
+                            <option value="non-binary" {% if current_user.gender == 'non-binary' %}selected{% endif %}>Non-binary</option>
+                            <option value="prefer-not-say" {% if current_user.gender == 'prefer-not-say' %}selected{% endif %}>Prefer not to say</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="occupation">Occupation</label>
+                        <select id="occupation" name="occupation">
+                            <option value="">Select Occupation</option>
+                            <option value="student" {% if current_user.occupation == 'student' %}selected{% endif %}>Student</option>
+                            <option value="employed" {% if current_user.occupation == 'employed' %}selected{% endif %}>Employed</option>
+                            <option value="self-employed" {% if current_user.occupation == 'self-employed' %}selected{% endif %}>Self-employed</option>
+                            <option value="unemployed" {% if current_user.occupation == 'unemployed' %}selected{% endif %}>Unemployed</option>
+                            <option value="retired" {% if current_user.occupation == 'retired' %}selected{% endif %}>Retired</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="education_level">Education Level</label>
+                        <select id="education_level" name="education_level">
+                            <option value="">Select Education Level</option>
+                            <option value="high-school" {% if current_user.education_level == 'high-school' %}selected{% endif %}>High School</option>
+                            <option value="bachelors" {% if current_user.education_level == 'bachelors' %}selected{% endif %}>Bachelor's Degree</option>
+                            <option value="masters" {% if current_user.education_level == 'masters' %}selected{% endif %}>Master's Degree</option>
+                            <option value="doctorate" {% if current_user.education_level == 'doctorate' %}selected{% endif %}>Doctorate</option>
+                            <option value="other" {% if current_user.education_level == 'other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Mental Health Information</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="stress_level">Typical Stress Level</label>
+                        <select id="stress_level" name="stress_level">
+                            <option value="">Select Stress Level</option>
+                            <option value="minimal" {% if current_user.stress_level == 'minimal' %}selected{% endif %}>Minimal</option>
+                            <option value="low" {% if current_user.stress_level == 'low' %}selected{% endif %}>Low</option>
+                            <option value="moderate" {% if current_user.stress_level == 'moderate' %}selected{% endif %}>Moderate</option>
+                            <option value="high" {% if current_user.stress_level == 'high' %}selected{% endif %}>High</option>
+                            <option value="severe" {% if current_user.stress_level == 'severe' %}selected{% endif %}>Severe</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="anxiety_level">Anxiety Level</label>
+                        <select id="anxiety_level" name="anxiety_level">
+                            <option value="">Select Anxiety Level</option>
+                            <option value="minimal" {% if current_user.anxiety_level == 'minimal' %}selected{% endif %}>Minimal</option>
+                            <option value="mild" {% if current_user.anxiety_level == 'mild' %}selected{% endif %}>Mild</option>
+                            <option value="moderate" {% if current_user.anxiety_level == 'moderate' %}selected{% endif %}>Moderate</option>
+                            <option value="severe" {% if current_user.anxiety_level == 'severe' %}selected{% endif %}>Severe</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="mood_patterns">Typical Mood Patterns</label>
+                    <select id="mood_patterns" name="mood_patterns">
+                        <option value="">Select Mood Pattern</option>
+                        <option value="stable" {% if current_user.mood_patterns == 'stable' %}selected{% endif %}>Generally Stable</option>
+                        <option value="variable" {% if current_user.mood_patterns == 'variable' %}selected{% endif %}>Variable/Fluctuating</option>
+                        <option value="mostly_positive" {% if current_user.mood_patterns == 'mostly_positive' %}selected{% endif %}>Mostly Positive</option>
+                        <option value="mostly_negative" {% if current_user.mood_patterns == 'mostly_negative' %}selected{% endif %}>Mostly Negative</option>
+                        <option value="cyclical" {% if current_user.mood_patterns == 'cyclical' %}selected{% endif %}>Cyclical</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sleep_hours">Average Sleep (hours)</label>
+                        <input type="number" id="sleep_hours" name="sleep_hours" min="0" max="24" step="0.5" value="{{ current_user.sleep_hours or '' }}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sleep_quality">Sleep Quality</label>
+                        <select id="sleep_quality" name="sleep_quality">
+                            <option value="">Select Sleep Quality</option>
+                            <option value="poor" {% if current_user.sleep_quality == 'poor' %}selected{% endif %}>Poor</option>
+                            <option value="fair" {% if current_user.sleep_quality == 'fair' %}selected{% endif %}>Fair</option>
+                            <option value="good" {% if current_user.sleep_quality == 'good' %}selected{% endif %}>Good</option>
+                            <option value="excellent" {% if current_user.sleep_quality == 'excellent' %}selected{% endif %}>Excellent</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Lifestyle & Coping</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="exercise_frequency">Exercise Frequency</label>
+                        <select id="exercise_frequency" name="exercise_frequency">
+                            <option value="">Select Frequency</option>
+                            <option value="never" {% if current_user.exercise_frequency == 'never' %}selected{% endif %}>Never</option>
+                            <option value="rarely" {% if current_user.exercise_frequency == 'rarely' %}selected{% endif %}>Rarely</option>
+                            <option value="sometimes" {% if current_user.exercise_frequency == 'sometimes' %}selected{% endif %}>Sometimes</option>
+                            <option value="regularly" {% if current_user.exercise_frequency == 'regularly' %}selected{% endif %}>Regularly</option>
+                            <option value="daily" {% if current_user.exercise_frequency == 'daily' %}selected{% endif %}>Daily</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="meditation_practice">Meditation Practice</label>
+                        <select id="meditation_practice" name="meditation_practice">
+                            <option value="">Select Frequency</option>
+                            <option value="never" {% if current_user.meditation_practice == 'never' %}selected{% endif %}>Never</option>
+                            <option value="occasionally" {% if current_user.meditation_practice == 'occasionally' %}selected{% endif %}>Occasionally</option>
+                            <option value="weekly" {% if current_user.meditation_practice == 'weekly' %}selected{% endif %}>Weekly</option>
+                            <option value="daily" {% if current_user.meditation_practice == 'daily' %}selected{% endif %}>Daily</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="support_system">Support System</label>
+                    <input type="text" id="support_system" name="support_system" 
+                           placeholder="e.g., family, friends, therapist, support groups" 
+                           value="{{ current_user.support_system or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="coping_mechanisms">Coping Mechanisms</label>
+                    <textarea id="coping_mechanisms" name="coping_mechanisms" rows="3" 
+                              placeholder="What strategies do you use to manage stress or difficult emotions?">{{ current_user.coping_mechanisms or '' }}</textarea>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Treatment History</h2>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="previous_therapy" value="true" 
+                               {% if current_user.previous_therapy %}checked{% endif %}>
+                        Previous experience with therapy
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label for="current_medications">Current Medications (Optional)</label>
+                    <textarea id="current_medications" name="current_medications" rows="2" 
+                              placeholder="List any medications you're currently taking (this helps us provide better support)">{{ current_user.current_medications or '' }}</textarea>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Goals & Preferences</h2>
+                <div class="form-group">
+                    <label for="primary_concerns">Primary Concerns</label>
+                    <textarea id="primary_concerns" name="primary_concerns" rows="3" 
+                              placeholder="What are your main concerns or challenges?">{{ current_user.primary_concerns or '' }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="goals">Mental Health Goals</label>
+                    <textarea id="goals" name="goals" rows="3" 
+                              placeholder="What would you like to achieve through our conversations?">{{ current_user.goals or '' }}</textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="communication_preference">Preferred Communication Style</label>
+                        <select id="communication_preference" name="communication_preference">
+                            <option value="">Select Style</option>
+                            <option value="direct" {% if current_user.communication_preference == 'direct' %}selected{% endif %}>Direct and Straightforward</option>
+                            <option value="gentle" {% if current_user.communication_preference == 'gentle' %}selected{% endif %}>Gentle and Supportive</option>
+                            <option value="collaborative" {% if current_user.communication_preference == 'collaborative' %}selected{% endif %}>Collaborative Discussion</option>
+                            <option value="analytical" {% if current_user.communication_preference == 'analytical' %}selected{% endif %}>Analytical and Detailed</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="preferred_therapy_style">Preferred Approach</label>
+                        <select id="preferred_therapy_style" name="preferred_therapy_style">
+                            <option value="">Select Approach</option>
+                            <option value="cbt" {% if current_user.preferred_therapy_style == 'cbt' %}selected{% endif %}>Cognitive Behavioral</option>
+                            <option value="mindfulness" {% if current_user.preferred_therapy_style == 'mindfulness' %}selected{% endif %}>Mindfulness-Based</option>
+                            <option value="solution" {% if current_user.preferred_therapy_style == 'solution' %}selected{% endif %}>Solution-Focused</option>
+                            <option value="emotional" {% if current_user.preferred_therapy_style == 'emotional' %}selected{% endif %}>Emotional Support</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>App Preferences</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="theme_preference">Theme</label>
+                        <select id="theme_preference" name="theme_preference">
+                            <option value="light" {% if current_user.theme_preference == 'light' %}selected{% endif %}>Light</option>
+                            <option value="dark" {% if current_user.theme_preference == 'dark' %}selected{% endif %}>Dark</option>
+                            <option value="auto" {% if current_user.theme_preference == 'auto' %}selected{% endif %}>System Default</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="language_preference">Language</label>
+                        <select id="language_preference" name="language_preference">
+                            <option value="en" {% if current_user.language_preference == 'en' %}selected{% endif %}>English</option>
+                            <option value="es" {% if current_user.language_preference == 'es' %}selected{% endif %}>Español</option>
+                            <option value="fr" {% if current_user.language_preference == 'fr' %}selected{% endif %}>Français</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="notification_preference" value="true" 
+                               {% if current_user.notification_preference %}checked{% endif %}>
+                        Enable notifications for check-ins and reminders
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="save-button">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
